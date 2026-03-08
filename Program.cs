@@ -34,6 +34,7 @@ app.MapGet("/quote", (int age, decimal vehicleValue, string postcode) =>
 
     return Results.Ok(new
     {
+        QuoteReference = $"QT-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}",
         Age = age,
         VehicleValue = vehicleValue,
         Postcode = postcode,
