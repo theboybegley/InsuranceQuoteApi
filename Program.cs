@@ -10,13 +10,27 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+var config = app.Configuration.GetSection("RatingFactors");
+var baseRate = config.GetValue<decimal>("BaseRate");
+var youngDriverAge = config.GetValue<int>("YoungDriverAge");
+var youngDriverFactor = config.GetValue<decimal>("YoungDriverFactor");
+var olderDriverAge = config.GetValue<int>("OlderDriverAge");
+var olderDriverFactor = config.GetValue<decimal>("OlderDriverFactor");
+var standardFactor = config.GetValue<decimal>("StandardFactor");
+var valueDivisor = config.GetValue<decimal>("ValueDivisor");
+var highRiskThreshold = config.GetValue<decimal>("HighRiskThreshold");
+var mediumRiskThreshold = config.GetValue<decimal>("MediumRiskThreshold");
+
 app.MapGet("/quote", (int age, decimal vehicleValue, string postcode) =>
 {
-    var baseRate = 500m;
-    var ageFactor = age < 25 ? 1.8m : age > 70 ? 1.4m : 1.0m;
-    var valueFactor = vehicleValue / 10000m;
-    var premium = baseRate * ageFactor * valueFactor;
-    var risk = premium > 1000m ? "High" : premium > 500m ? "Medium" : "Low";
+    var ageFactor = age < youngDriverAge ? youngDriverFactor 
+                  : age > olderDriverAge ? olderDriverFactor 
+                  : standardFactor;
+                  
+    var premium = baseRate * ageFactor * (vehicleValue / valueDivisor);
+    var risk = premium > highRiskThreshold ? "High" 
+             : premium > mediumRiskThreshold ? "Medium" 
+             : "Low";
 
     return Results.Ok(new
     {
